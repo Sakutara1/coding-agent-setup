@@ -1,0 +1,51 @@
+# Projektová konfigurace Codexu.
+# Codex ji načte jen v důvěryhodném projektu (trust_level = "trusted",
+# nebo potvrzení při prvním spuštění / přes /permissions).
+
+# Agent smí upravovat soubory v projektu, na příkazy mimo sandbox se ptá.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[sandbox_workspace_write]
+network_access = false
+
+# ---------------------------------------------------------------------------
+# MCP servery - stejná sada jako v .mcp.json pro Claude Code.
+# Subagenti je dědí od hlavního agenta.
+# ---------------------------------------------------------------------------
+
+# Aktuální dokumentace knihoven a API.
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+# Issues, pull requesty a repozitáře. Token se čte z proměnné prostředí,
+# v souboru žádný není.
+[mcp_servers.github]
+url = "https://api.githubcopilot.com/mcp/"
+bearer_token_env_var = "GITHUB_PERSONAL_ACCESS_TOKEN"
+
+# Git aktuálního projektu (status, diff, log) - lokálně přes uvx.
+[mcp_servers.git]
+command = "uvx"
+args = ["mcp-server-git"]
+startup_timeout_sec = 30
+
+# Stažení webové stránky jako text/markdown.
+[mcp_servers.fetch]
+command = "uvx"
+args = ["mcp-server-fetch"]
+startup_timeout_sec = 30
+
+# ---------------------------------------------------------------------------
+# Hook: před každým příkazem v shellu zkontroluje, že nejde o nebezpečný
+# příkaz (git push --force, rm -rf, čtení .env). Codex ho spustí až po
+# schválení v /hooks.
+# ---------------------------------------------------------------------------
+[[hooks.PreToolUse]]
+matcher = "^Bash$"
+
+[[hooks.PreToolUse.hooks]]
+type = "command"
+command = '/usr/bin/python3 "$(git rev-parse --show-toplevel)/.codex/hooks/block_dangerous_commands.py"'
+timeout = 30
+statusMessage = "Kontroluji příkaz"

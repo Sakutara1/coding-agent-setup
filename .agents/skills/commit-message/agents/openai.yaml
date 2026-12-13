@@ -1,0 +1,7 @@
+interface:
+  display_name: "Commit zpráva"
+  short_description: "Návrh commit zprávy ve formátu Conventional Commits"
+  default_prompt: "Navrhni commit zprávu pro aktuální změny."
+policy:
+  # Codex skill sám nespustí, jen když ho uživatel zavolá přes $commit-message.
+  allow_implicit_invocation: false
