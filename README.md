@@ -128,7 +128,7 @@ Každý subagent má vlastní kontext, takže hlavní konverzace zůstává pře
    export GITHUB_PERSONAL_ACCESS_TOKEN="github_pat_..."
    ```
 4. Spusť agenta v kořeni projektu:
-   - **Claude Code**: `claude`, pak schval projektové MCP servery, na které se zeptá.
+   - **Claude Code**: `claude`, potvrď důvěryhodnost složky (bez ní Claude Code ignoruje pravidla `allow` ze `settings.json`) a schval projektové MCP servery, na které se zeptá.
    - **Codex**: `codex`, pak označ projekt jako důvěryhodný (Codex načte `.codex/config.toml` jen v důvěryhodném projektu) a v `/hooks` schval hook.
 
 Ověření:
@@ -140,6 +140,19 @@ Ověření:
 | `/` (skilly v nabídce příkazů) | `/skills` | skilly |
 | `/hooks` | `/hooks` | nastavený hook |
 | | `/debug-config` | odkud se konfigurace načetla |
+
+Když server `github` hlásí chybu připojení (v Claude Code např. „Authorization header is badly formatted“), chybí proměnná `GITHUB_PERSONAL_ACCESS_TOKEN`. Ostatní servery fungují i bez ní.
+
+### Otestováno (13. 12. 2026)
+
+| | Claude Code 2.1.345 | Codex CLI 0.154 |
+|---|---|---|
+| MCP `context7` (`resolve-library-id`) | ✅ | ✅ |
+| MCP `git` (`git_log`) | ✅ | ✅ |
+| Načtení subagentů (3) | ✅ | ✅ |
+| Načtení skillů (`commit-message` se sám nenabízí) | ✅ | ✅ |
+| Načtení `CLAUDE.md` / `AGENTS.md` | ✅ | ✅ |
+| Hook | ✅ `PostToolUse` vrátil syntaktickou chybu agentovi | hook nutno schválit v `/hooks`, nespouštěno |
 
 Ukázkové zadání (funguje v obou agentech): *„Použij docs-researcher a zjisti, jak v aktuálním Anthropic SDK pro Python definovat nástroj se `strict: true`. Pak to doplň do tools.py, dopiš testy a nech to zkontrolovat code-reviewerem.“*
 
